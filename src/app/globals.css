@@ -2951,12 +2951,39 @@ select:not([multiple]):not([size]):disabled {
     margin-top: 0.05rem;
   }
 }
+.boutique-footer__social-pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
 .boutique-footer__social {
   margin: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+.boutique-footer__payments {
+  margin: 0 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  list-style: none;
+}
+.boutique-footer__payment-badge {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+.boutique-footer__payment-img {
+  display: block;
+  height: 1.875rem;
+  width: auto;
+  border-radius: 0.25rem;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
 }
 .boutique-footer__heading {
   margin: 0 0 0.4rem;

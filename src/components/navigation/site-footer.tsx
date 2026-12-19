@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 import { BrandWordmark } from "@/components/storefront/brand-wordmark";
 import { useI18n } from "@/components/i18n/locale-provider";
 import type { BusinessConfig } from "@/types/business";
+import { BoutiqueFooterPaymentMethods } from "@/components/navigation/boutique-footer-payment-methods";
 import { BoutiqueFooterFlorals } from "@/components/storefront/boutique-footer-florals";
 
 export function SiteFooter({ business }: { business: BusinessConfig }) {
@@ -153,7 +154,10 @@ export function SiteFooter({ business }: { business: BusinessConfig }) {
 
         {isBoutique && (
           <div className="boutique-footer__actions">
-            <BoutiqueFooterSocial business={business} />
+            <div className="boutique-footer__social-pay">
+              <BoutiqueFooterSocial business={business} />
+              <BoutiqueFooterPaymentMethods />
+            </div>
             {business.features.bookingEnabled && (
               <Link
                 href="/booking"
