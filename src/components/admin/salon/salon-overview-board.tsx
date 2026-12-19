@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, CircleDollarSign, TrendingUp, Wallet } from "lucide-react";
+import { ArrowUpRight, CircleDollarSign, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
 import { demoBusiness } from "@/config/business";
 import { formatMoney } from "@/lib/utils";
 import { RevenueChart } from "@/components/admin/revenue-chart";
@@ -15,22 +15,10 @@ function initials(name: string) {
     .join("");
 }
 
-function formatApptWhen(iso: string) {
-  const d = new Date(iso);
-  return d.toLocaleString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
 export function SalonOverviewBoard({
   bookings,
   contacts,
   sales,
-  websiteBookings,
   newContacts,
 }: {
   bookings: SalonBookingRecord[];
@@ -45,11 +33,7 @@ export function SalonOverviewBoard({
   const revenueCents = 4_872_000 + liveQuoteCents;
   const expensesCents = 1_643_000;
   const netCents = revenueCents - expensesCents;
-  const appointmentCount = 314 + bookings.filter((b) => b.source === "website").length;
-
-  const recentAppointments = [...bookings]
-    .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
-    .slice(0, 5);
+  const orderCount = 307 + sales.length;
 
   const kpis = [
     {
@@ -74,10 +58,10 @@ export function SalonOverviewBoard({
       tone: "lavender",
     },
     {
-      label: "Appointments",
-      value: String(appointmentCount),
+      label: "Orders",
+      value: String(orderCount),
       delta: "+12.9%",
-      icon: CalendarDays,
+      icon: ShoppingBag,
       tone: "sand",
     },
   ] as const;
@@ -117,35 +101,30 @@ export function SalonOverviewBoard({
       <div className="salon-admin-lists">
         <section className="salon-admin-panel">
           <div className="salon-admin-panel__head">
-            <h2 className="salon-admin-panel__title">Recent appointments</h2>
+            <h2 className="salon-admin-panel__title">Recent orders</h2>
             <Link href="/admin/bookings" className="salon-admin-link">
-              View all <ArrowUpRight size={14} />
+              Fulfill orders <ArrowUpRight size={14} />
             </Link>
           </div>
-          {websiteBookings > 0 && (
-            <p className="salon-admin-banner">
-              {websiteBookings} new booking{websiteBookings === 1 ? "" : "s"} from the live site
-            </p>
-          )}
           <table className="salon-admin-table">
             <thead>
               <tr>
-                <th>Client</th>
-                <th>Service</th>
-                <th>Date & time</th>
-                <th>Quote</th>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Status</th>
+                <th>Total</th>
               </tr>
             </thead>
             <tbody>
-              {recentAppointments.map((row) => (
+              {sales.slice(0, 5).map((row) => (
                 <tr key={row.id}>
+                  <td>{row.label.split("·")[0]?.trim() ?? row.label}</td>
                   <td>
-                    <span className="salon-admin-avatar">{initials(row.customerName)}</span>
-                    {row.customerName}
+                    <span className="salon-admin-avatar">{initials(row.label)}</span>
+                    Demo customer
                   </td>
-                  <td>{row.serviceName}</td>
-                  <td>{formatApptWhen(row.startsAt)}</td>
-                  <td>{formatMoney(row.quoteCents)}</td>
+                  <td>Preparing</td>
+                  <td>{formatMoney(row.amountCents)}</td>
                 </tr>
               ))}
             </tbody>

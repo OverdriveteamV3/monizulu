@@ -6,10 +6,11 @@ import { events } from "@/config/demo-data";
 import { demoBusiness } from "@/config/business";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { MenuDashboard } from "@/components/admin/menu-dashboard";
-import { OrdersManager, type AdminOrder } from "@/components/admin/orders-manager";
+import type { AdminOrder } from "@/components/admin/orders-manager";
 import { RevenueChart } from "@/components/admin/revenue-chart";
 import { MediaManager } from "@/components/admin/media-manager";
-import { SalonAppointmentsCalendar } from "@/components/admin/salon/salon-appointments-calendar";
+import { BoutiqueOrdersFulfillmentBoard } from "@/components/admin/boutique-orders-fulfillment-board";
+import { fulfillmentOrdersForAdmin } from "@/lib/boutique-admin/merge-orders";
 import { SalonClientsBoard } from "@/components/admin/salon/salon-clients-board";
 import { SalonContactsInbox } from "@/components/admin/salon/salon-contacts-inbox";
 import { catalogService } from "@/services/catalog/catalog-service";
@@ -18,9 +19,9 @@ import { listSalonBookings, listSalonContacts } from "@/lib/salon-crm/demo-store
 import { OVERVIEW_CHART_REVENUE } from "@/lib/salon-crm/seed";
 
 const titles = {
-  orders: "Sales",
-  bookings: "Appointments",
-  menu: "Services & pricing",
+  orders: "Orders & shipping",
+  bookings: "Orders & shipping",
+  menu: "Products and pricing",
   categories: "Categories",
   customers: "Clients",
   contacts: "Contact inbox",
@@ -81,47 +82,19 @@ export default async function AdminSection({ params }: PageProps<"/admin/[sectio
         .limit(100);
       orders = data ?? [];
     }
-  } else {
-    orders = [
-      {
-        id: "demo",
-        order_number: "ALB-DEMO01",
-        customer_name: "María Torres",
-        customer_email: "maria.torres@example.com",
-        total_cents: 8500,
-        payment_status: "paid",
-        fulfillment_status: "completed",
-        fulfillment_method: "pickup",
-        created_at: "2026-01-15T12:00:00.000Z",
-      },
-    ];
   }
 
-  const calendarAppointments = salonBookings.map((b) => ({
-    id: b.id,
-    customerName: b.customerName,
-    customerEmail: b.customerEmail,
-    customerPhone: b.customerPhone,
-    serviceName: b.serviceName,
-    stylist: b.stylist,
-    startsAt: b.startsAt,
-    durationMinutes: b.durationMinutes,
-    quoteCents: b.quoteCents,
-    depositCents: b.depositCents,
-    status: b.status,
-    notes: b.notes,
-    source: b.source,
-  }));
+  const fulfillmentOrders = fulfillmentOrdersForAdmin(orders.length ? orders : null);
 
   return (
     <>
-      <AdminHeader eyebrow="Salon CRM" title={titles[section as keyof typeof titles]}>
+      <AdminHeader eyebrow="Boutique admin" title={titles[section as keyof typeof titles]}>
         {["menu", "categories", "events", "locations", "discounts"].includes(section) && (
           <AdminAddNewButton section={section} />
         )}
       </AdminHeader>
 
-      {section === "orders" && <OrdersManager orders={orders} />}
+      {section === "orders" && <BoutiqueOrdersFulfillmentBoard orders={fulfillmentOrders} />}
       {section === "menu" && (
         <Suspense fallback={null}>
           <MenuDashboard
@@ -131,9 +104,7 @@ export default async function AdminSection({ params }: PageProps<"/admin/[sectio
           />
         </Suspense>
       )}
-      {section === "bookings" && (
-        <SalonAppointmentsCalendar appointments={calendarAppointments} />
-      )}
+      {section === "bookings" && <BoutiqueOrdersFulfillmentBoard orders={fulfillmentOrders} />}
       {section === "contacts" && <SalonContactsInbox contacts={salonContacts} />}
       {section === "customers" && (
         <SalonClientsBoard bookings={salonBookings} contacts={salonContacts} />

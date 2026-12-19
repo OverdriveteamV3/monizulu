@@ -16,7 +16,7 @@ import { FEATURED_HOME_LIMIT } from "@/lib/catalog/constants";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { formatMoney } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { countProductsForCategory, isVegetarianProduct } from "@/lib/catalog/dietary";
+import { countProductsForCategory } from "@/lib/catalog/dietary";
 import { productMatchesSearchQuery } from "@/lib/catalog/product-search";
 import { cn } from "@/lib/utils";
 import { AdminMoneyField } from "@/components/admin/admin-money-field";
@@ -142,7 +142,6 @@ export function MenuDashboard({
         basePriceCents: Math.round(Number(form.get("price")) * 100),
         isAvailable: form.get("available") === "on",
         categorySlug: String(form.get("categorySlug") ?? product.categorySlug),
-        isVegetarian: form.get("vegetarian") === "on",
       });
       const file = form.get("imageFile");
       if (file instanceof File && file.size > 0) {
@@ -192,7 +191,7 @@ export function MenuDashboard({
 
   return (
     <div className="space-y-5 md:space-y-6">
-      <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="menu-dashboard-tabs">
         {(
           [
             ["menu", t("admin.menuDashboard.tabs.menu")],
@@ -205,8 +204,8 @@ export function MenuDashboard({
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              "min-h-11 shrink-0 rounded-full px-5 text-xs font-semibold transition",
-              tab === id ? "bg-[#3E2723] text-[#FAF6EF]" : "bg-white text-[#625B55] ring-1 ring-[#E2DCD3] hover:bg-[#FAF9F6]",
+              "menu-dashboard-tabs__btn",
+              tab === id ? "menu-dashboard-tabs__btn--active" : "menu-dashboard-tabs__btn--idle",
             )}
           >
             {label}
@@ -253,8 +252,8 @@ export function MenuDashboard({
           )}
 
           <div className="overflow-hidden rounded-xl border border-[#E2DCD3] bg-white lg:overflow-x-auto">
-            <MenuTableHeader vegetarianLabel={t("admin.menuDashboard.vegetarianColumn")} />
-            <ul className="divide-y divide-[#EDE8E0] lg:min-w-[780px]">
+            <MenuTableHeader />
+            <ul className="divide-y divide-[#EDE8E0] lg:min-w-[720px]">
               {paginatedMenu.map((product) => (
                 <MenuProductRow
                   key={product.id}
@@ -460,7 +459,7 @@ export function MenuDashboard({
 }
 
 const menuRowGrid =
-  "grid min-w-[780px] grid-cols-[48px_minmax(10rem,1.35fr)_minmax(9rem,1fr)_5.5rem_2.75rem_2.75rem_minmax(8.5rem,auto)] items-center gap-x-3 gap-y-2";
+  "grid min-w-[720px] grid-cols-[48px_minmax(10rem,1.35fr)_minmax(9rem,1fr)_5.5rem_2.75rem_minmax(8.5rem,auto)] items-center gap-x-3 gap-y-2";
 
 const fieldClass =
   "h-9 w-full min-w-0 rounded-md border border-[#E2DCD3] bg-[#FAFAF8] px-2.5 text-xs text-[#292722] outline-none focus:border-[#C9A227] focus:ring-1 focus:ring-[#FFBF00]/30";
@@ -523,7 +522,7 @@ function MenuTablePagination({
   );
 }
 
-function MenuTableHeader({ vegetarianLabel }: { vegetarianLabel: string }) {
+function MenuTableHeader() {
   return (
     <div className="hidden border-b border-[#E2DCD3] bg-[#FAF9F6] px-4 py-2.5 lg:block">
       <div className={cn(menuRowGrid, "text-[10px] font-semibold uppercase tracking-wide text-[#7B7269]")}>
@@ -532,7 +531,6 @@ function MenuTableHeader({ vegetarianLabel }: { vegetarianLabel: string }) {
         <span>Category</span>
         <span>Price</span>
         <span className="text-center">Live</span>
-        <span className="text-center">{vegetarianLabel}</span>
         <span className="text-right">Actions</span>
       </div>
     </div>
@@ -634,23 +632,13 @@ function MenuProductRow({
                 </label>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <TogglePill
-                  name="available"
-                  defaultChecked={product.isAvailable}
-                  label="Live"
-                  disabled={isLgUp}
-                  compact
-                />
-                <TogglePill
-                  name="vegetarian"
-                  defaultChecked={isVegetarianProduct(product)}
-                  label="Vegetarian"
-                  accent="veg"
-                  disabled={isLgUp}
-                  compact
-                />
-              </div>
+              <TogglePill
+                name="available"
+                defaultChecked={product.isAvailable}
+                label="Live"
+                disabled={isLgUp}
+                compact
+              />
 
               <div className="grid gap-2 border-t border-[#EDE8E0] pt-2">
                 <input
@@ -714,16 +702,6 @@ function MenuProductRow({
                 disabled={!isLgUp}
                 className="h-4 w-4 accent-[#3E2723]"
                 aria-label="Available on menu"
-              />
-            </label>
-            <label className="flex h-9 items-center justify-center">
-              <input
-                name="vegetarian"
-                type="checkbox"
-                defaultChecked={isVegetarianProduct(product)}
-                disabled={!isLgUp}
-                className="h-4 w-4 accent-[#5C7352]"
-                aria-label="Vegetarian item"
               />
             </label>
             <div className="flex items-center justify-end gap-1.5">
@@ -914,15 +892,15 @@ function AddProductPanel({
       className="group rounded-xl border border-[#E2DCD3] bg-white px-4 py-3 sm:px-5"
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-[#3E2723] marker:content-none">
-        <Plus size={16} /> Add new menu item
+        <Plus size={16} /> {t("admin.menuDashboard.addNewProduct")}
       </summary>
       <form
         action={async (formData) => {
           try {
             await addCatalogProduct(formData);
-            onMessage("New menu item added.");
+            onMessage(t("admin.menuDashboard.itemAdded"));
           } catch (error) {
-            onMessage(error instanceof Error ? error.message : "Could not add item.");
+            onMessage(error instanceof Error ? error.message : t("admin.menuDashboard.itemAddFailed"));
           }
         }}
         className="mt-4 grid gap-3 sm:grid-cols-2"
@@ -950,12 +928,8 @@ function AddProductPanel({
           <textarea name="description" rows={2} required className={cn(fieldClass, "mt-1 resize-y py-2")} />
         </label>
         <AdminImageUploadField name="imageFile" required />
-        <label className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-full border border-[#E2DCD3] bg-[#FAF9F6] px-3.5 text-xs font-medium text-[#3E2723] sm:col-span-2 sm:w-fit">
-          <input name="vegetarian" type="checkbox" className="h-4 w-4 accent-[#5C7352]" />
-          <span>{t("admin.menuDashboard.vegetarianOption")}</span>
-        </label>
         <Button type="submit" variant="accent" size="small" className="sm:col-span-2 sm:w-fit">
-          Add menu item
+          {t("admin.menuDashboard.addProductSubmit")}
         </Button>
       </form>
     </details>

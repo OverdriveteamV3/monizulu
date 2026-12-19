@@ -1,22 +1,25 @@
-export const defaultTheme = {
-  background: "#FFFFFF",
-  surface: "#F5F5F7",
-  secondary: "#2563FF",
-  muted: "#71717A",
-  primary: "#A020F0",
-  foreground: "#050505",
-  mutedForeground: "#71717A",
-  border: "#E4E4E7",
-  success: "#16A34A",
-  error: "#DC2626",
-  navigation: "#050505",
+export const boutiqueTheme = {
+  background: "#FAF6F3",
+  surface: "#FFFFFF",
+  secondary: "#F3DED5",
+  muted: "#8C8178",
+  primary: "#B7863D",
+  foreground: "#171717",
+  mutedForeground: "#8C8178",
+  border: "#E8DCD3",
+  success: "#73764B",
+  error: "#B45309",
+  navigation: "#493019",
 } as const;
+
+export const defaultTheme = boutiqueTheme;
 
 export const themeCssVariables = (colors: import("@/types/business").BusinessConfig["colors"]) =>
   ({
     "--background": colors.background,
     "--surface": colors.surface,
     "--secondary": colors.secondary,
+    "--blush": colors.secondary,
     "--muted": colors.muted,
     "--primary": colors.primary,
     "--foreground": colors.foreground,
@@ -25,12 +28,13 @@ export const themeCssVariables = (colors: import("@/types/business").BusinessCon
     "--success": colors.success,
     "--error": colors.error,
     "--navigation": colors.navigation,
-    "--surface-dark": "#111118",
-    "--dark-border": "#27272A",
-    "--primary-hover": "#8618D1",
-    "--brand-gradient": "linear-gradient(110deg, #A020F0, #7028E4, #2563FF)",
-    "--hero-background":
-      "radial-gradient(ellipse at 70% 55%, #211039 0%, #111118 40%, #050505 80%)",
-    "--radius": "6px",
-    "--radius-card": "12px",
+    "--heading": colors.navigation,
+    "--botanical": "#73764B",
+    "--surface-dark": "#493019",
+    "--dark-border": "#E8DCD3",
+    "--primary-hover": "#9A7334",
+    "--brand-gradient": "linear-gradient(110deg, #B7863D, #C9A06A)",
+    "--hero-background": colors.background,
+    "--radius": "12px",
+    "--radius-card": "16px",
   }) as React.CSSProperties;

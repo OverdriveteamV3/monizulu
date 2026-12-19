@@ -10,8 +10,8 @@ import { localizeBusiness } from "@/i18n/localize-business";
 import { localizeCategories, localizeProducts } from "@/i18n/localize-catalog";
 
 export const metadata: Metadata = {
-  title: "Services",
-  description: "Hair, nails, and beauty services at Alejandro Labrador Beauty in Jackson Heights.",
+  title: "Shop",
+  description: demoBusiness.seo.description,
 };
 export const dynamic = "force-dynamic";
 

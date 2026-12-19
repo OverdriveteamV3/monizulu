@@ -2,120 +2,108 @@ import { featuresForPackage } from "@/config/features";
 import { defaultTheme } from "@/config/theme";
 import type { BusinessConfig } from "@/types/business";
 
+const features = featuresForPackage("HOSPITALITY_PRO");
+features.bookingEnabled = false;
+features.cateringEnabled = false;
+features.eventsEnabled = false;
+features.deliveryEnabled = true;
+features.pickupEnabled = true;
+
 export const demoBusiness: BusinessConfig = {
-  id: "00000000-0000-4000-8000-000000000002",
-  slug: "alejandro-labrador-beauty",
-  name: "Alejandro Labrador Beauty",
-  tagline: "Beauty, Style, Confidence",
+  id: "00000000-0000-4000-8000-000000000003",
+  slug: "moni-zuluaga-colombian-boutique",
+  name: "Moni Zuluaga Colombian Boutique",
+  tagline: "Colombian Style, Modern Elegance",
   description:
-    "Personal care and artistry for hair, nails, and beauty—delivered with hygiene, listening, and professional technique under one roof in Jackson Heights.",
-  businessType: "hair_salon",
-  logos: { primary: "/branding/alejandro-labrador-beauty-logo.png" },
+    "Official distributors of leading Colombian beauty and fashion brands in the USA. Inclusive style so you feel confident and beautiful—100% authentic products at fair prices. Visit us in Jackson Heights or shop online with nationwide shipping.",
+  businessType: "boutique",
+  logos: {
+    primary: "/branding/moni-zuluaga-logo-transparent.png",
+    secondary: "/branding/moni-zuluaga-footer-logo.png",
+    favicon: "/branding/moni-zuluaga-logo.png",
+  },
   colors: defaultTheme,
-  typography: { heading: "Cormorant Garamond", body: "Inter" },
+  typography: { heading: "Cormorant Garamond", body: "DM Sans" },
   hero: {
-    eyebrow: "Jackson Heights, NY",
-    title: "Hair, Beauty & Nails",
-    description: "Expert styling, color & care to elevate your look.",
-    image: "/images/hero/model-01.png",
-    primaryLabel: "Book Appointment",
-    primaryHref: "/booking",
-    secondaryLabel: "Our Services",
-    secondaryHref: "/menu",
+    eyebrow: "AUTHENTIC COLOMBIAN FASHION",
+    title: "Colombian Style,\nModern Elegance.",
+    description:
+      "Shapewear, apparel, and beauty essentials designed to enhance your unique beauty.",
+    image: "/images/boutique/hero-editorial-hd.jpg",
+    primaryLabel: "Shop Collection",
+    primaryHref: "/menu",
+    secondaryLabel: "New Arrivals",
+    secondaryHref: "/menu?sort=new",
   },
   gallery: [
-    {
-      src: "/images/home/lookbook/lookbook-01-caramel-waves.jpg",
-      alt: "Brunette balayage with caramel waves and curtain bangs",
-    },
-    {
-      src: "/images/home/lookbook/lookbook-02-glossy-bob.jpg",
-      alt: "Sleek glossy black bob with soft glam makeup",
-    },
-    {
-      src: "/images/home/lookbook/lookbook-03-platinum-pixie.jpg",
-      alt: "Platinum pixie cut with textured volume",
-    },
-    {
-      src: "/images/home/lookbook/lookbook-04-sleek-ponytail.jpg",
-      alt: "High sleek ponytail with Hollywood waves",
-    },
-    {
-      src: "/images/home/lookbook/lookbook-05-auburn-waves.jpg",
-      alt: "Copper auburn waves with radiant glam makeup",
-    },
-    {
-      src: "/images/home/lookbook/lookbook-06-braided-updo.jpg",
-      alt: "Elegant braided crown updo with honey highlights",
-    },
-    {
-      src: "/images/home/lookbook/lookbook-07-brunette-waves.jpg",
-      alt: "Chocolate brunette blowout with soft face-framing layers",
-    },
-    {
-      src: "/images/home/lookbook/lookbook-08-chestnut-waves.jpg",
-      alt: "Glossy chestnut waves with honey balayage",
-    },
+    { src: "/images/boutique/cat-shapewear.jpg", alt: "Colombian shapewear collection" },
+    { src: "/images/boutique/cat-apparel.jpg", alt: "Apparel and dresses" },
+    { src: "/images/boutique/cat-beauty.jpg", alt: "Beauty essentials" },
+    { src: "/images/boutique/cat-accessories.jpg", alt: "Handbags and accessories" },
+    { src: "/images/boutique/hero-model-v2.jpg", alt: "Editorial fashion look" },
+    { src: "/images/boutique/home-reference.jpg", alt: "Boutique storefront style" },
   ],
   contact: {
-    email: "",
-    phone: "(347) 527-2833",
-    address: "84-21 37th Ave, Jackson Heights, NY 11372",
-    mapsUrl:
-      "https://www.google.com/maps/search/?api=1&query=Alejandro+Labrador+Beauty+84-21+37th+Ave+Jackson+Heights+NY+11372",
+    email: "monizuluagaboutique@gmail.com",
+    phone: "(347) 421-6062",
+    address: "8811 37th Ave, Jackson Heights, NY 11372",
+    mapsUrl: "https://maps.app.goo.gl/pRDg28zZu9w7qZuX8",
   },
   googleMaps: {
-    rating: 5,
-    reviewCount: 724,
-    reviewsUrl: "https://share.google/bz2LWZlBq6ExW2A3J",
+    rating: 0,
+    reviewsUrl: "https://maps.app.goo.gl/pRDg28zZu9w7qZuX8",
   },
   hours: [
-    { day: "Monday – Saturday", opens: "10:00 AM", closes: "7:00 PM" },
-    { day: "Sunday", opens: "Closed", closes: "", closed: true },
+    { day: "Monday – Saturday", opens: "10:00 AM", closes: "8:00 PM" },
+    { day: "Sunday", opens: "11:00 AM", closes: "6:00 PM" },
   ],
   social: {
-    instagram: "https://www.instagram.com/alejandrolabradorbeauty/",
+    instagram: "https://www.instagram.com/monizuluaga_colombianboutique/",
+    facebook: "https://www.facebook.com/monikaz134",
+    tiktok: "https://www.tiktok.com/@monizuluagaboutique",
   },
   currency: "USD",
   timezone: "America/New_York",
   tax: { rateBasisPoints: 887, inclusive: false },
   seo: {
-    title: "Alejandro Labrador Beauty | Hair, Nails & Beauty in Jackson Heights",
+    title: "Moni Zuluaga Colombian Boutique | Shapewear, Apparel & Beauty",
     description:
-      "Hair styling, color, balayage, nails, and beauty treatments in Jackson Heights, Queens. Book online.",
-    ogImage: "/images/hero/model-01.png",
+      "Authentic Colombian fashion, shapewear, denim, dresses, and beauty in Jackson Heights, NY. Nationwide shipping across the USA.",
+    ogImage: "/images/boutique/hero-editorial-hd.jpg",
     index: true,
   },
-  footer: { copyright: "Alejandro Labrador Beauty. All rights reserved.", showOverdrive: true },
+  footer: { copyright: "Moni Zuluaga Colombian Boutique. All rights reserved.", showOverdrive: true },
   policies: {
     privacy:
-      "We collect only the information needed to provide appointments, product orders, and customer support. We do not sell personal information. Payment details are processed by Stripe and are never stored on our servers.",
+      "We collect only information needed to fulfill orders and provide customer support. Payment details are processed securely by Stripe and are never stored on our servers.",
     terms:
-      "Appointments and service prices are subject to availability and consultation. Hours and offerings may change. Contact us promptly if you need help with a booking or purchase.",
+      "Product availability, pricing, and shipping times are subject to change. Contact us for help with orders or returns.",
     refunds:
-      "Cancellation windows and deposit policies are shown during booking. Approved refunds return to the original payment method per our salon policy.",
+      "Return and exchange policies are shared at purchase and in store. Approved refunds return to the original payment method.",
     accessibility:
-      "We are committed to an accessible experience. If you encounter a barrier on this website or need assistance booking, please contact our team.",
+      "We are committed to an accessible shopping experience. Contact us if you encounter a barrier on this site.",
   },
   announcement: { enabled: false, text: "" },
   booking: {
     slotMinutes: 30,
-    capacity: 4,
+    capacity: 1,
     maximumPartySize: 1,
     minimumNoticeMinutes: 120,
     advanceDays: 60,
     automaticApproval: false,
   },
-  delivery: { minimumCents: 0, feeCents: 0, postalCodes: [] },
-  pickup: { minimumPreparationMinutes: 0, maximumOrdersPerSlot: 8 },
+  delivery: { minimumCents: 0, feeCents: 999, postalCodes: [] },
+  pickup: { minimumPreparationMinutes: 60, maximumOrdersPerSlot: 12 },
   externalDelivery: [],
   payment: { stripeConfigured: false, tippingEnabled: false },
   features: {
-    ...featuresForPackage("HOSPITALITY_PRO"),
-    deliveryEnabled: false,
-    cateringEnabled: false,
-    eventsEnabled: false,
-    pickupEnabled: true,
+    ...features,
+    menuEnabled: true,
+    cartEnabled: true,
+    checkoutEnabled: true,
+    galleryEnabled: true,
+    customerAccountsEnabled: true,
+    analyticsEnabled: true,
   },
   servicePackage: "HOSPITALITY_PRO",
   demo: true,

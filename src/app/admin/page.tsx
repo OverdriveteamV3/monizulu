@@ -22,7 +22,7 @@ export default async function AdminOverview() {
 
   return (
     <>
-      <AdminHeader eyebrow="Salon CRM" title="Business overview">
+      <AdminHeader eyebrow="Boutique admin" title="Business overview">
         <div className="flex items-center gap-3">
           <span className="hidden rounded-full border border-border bg-background px-3 py-1.5 text-[10px] uppercase tracking-wider text-muted-foreground sm:inline">
             Last 30 days

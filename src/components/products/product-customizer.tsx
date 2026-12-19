@@ -14,14 +14,92 @@ import { cn } from "@/lib/utils";
 const cardClass =
   "rounded-2xl border border-[#E9E0D4]/80 bg-white p-4 shadow-[0_10px_36px_-28px_rgba(62,39,35,0.28)] sm:p-5";
 
+const INLINE_VARIANT_IDS = new Set(["size", "color"]);
+
+function ModifierGroupFields({
+  group,
+  selected,
+  choose,
+  compact = false,
+}: {
+  group: Product["modifierGroups"][number];
+  selected: SelectedModifier[];
+  choose: (groupId: string, optionId: string, multiple: boolean) => void;
+  compact?: boolean;
+}) {
+  const { t } = useI18n();
+  const multi = group.maximum > 1;
+
+  const content = (
+    <div className={cn("grid gap-2", compact ? "grid-cols-3 sm:grid-cols-5" : group.options.length > 3 ? "sm:grid-cols-2" : "grid-cols-1")}>
+      {group.options.map((option) => {
+        const checked = selected.some((item) => item.groupId === group.id && item.optionId === option.id);
+        return (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={checked}
+            onClick={() => choose(group.id, option.id, multi)}
+            className={cn(
+              "flex min-h-[2.65rem] w-full items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-center text-sm font-medium transition",
+              compact && "min-h-[2.35rem] text-xs sm:text-sm",
+              checked
+                ? "border-accent bg-accent/10 text-foreground shadow-[0_4px_14px_-8px_rgba(223,163,43,0.65)]"
+                : "border-transparent bg-[#F4F2EE]/85 text-foreground hover:border-[#E9E0D4]",
+            )}
+          >
+            <span>{option.name}</span>
+            {!compact && (
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {option.priceCents ? `+${formatMoney(option.priceCents)}` : t("product.included")}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  if (compact) {
+    return (
+      <div className="space-y-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          {group.name}
+          {group.required && <span className="text-error"> *</span>}
+        </p>
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <section className={cardClass}>
+      <header className="mb-3 flex items-start justify-between gap-2 border-b border-[#E9E0D4]/60 pb-3">
+        <div>
+          <h3 className="font-serif text-lg font-semibold text-[#3E2723]">
+            {group.name}
+            {group.required && <span className="text-error"> *</span>}
+          </h3>
+          <p className="mt-0.5 text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+            {group.required ? t("product.chooseOne") : t("product.optional")}
+          </p>
+        </div>
+      </header>
+      {content}
+    </section>
+  );
+}
+
 export function ProductCustomizer({ product }: { product: Product }) {
   const { t } = useI18n();
   const [selected, setSelected] = useState<SelectedModifier[]>(defaultModifiers(product));
   const [quantity, setQuantity] = useState(1);
-  const [instructions, setInstructions] = useState("");
   const [added, setAdded] = useState(false);
   const addLine = useCart((state) => state.addLine);
   const price = useMemo(() => unitPrice(product, selected), [product, selected]);
+
+  const inlineGroups = product.modifierGroups.filter((group) => INLINE_VARIANT_IDS.has(group.id));
+  const extraGroups = product.modifierGroups.filter((group) => !INLINE_VARIANT_IDS.has(group.id));
 
   function choose(groupId: string, optionId: string, multiple: boolean) {
     setSelected((current) =>
@@ -34,81 +112,44 @@ export function ProductCustomizer({ product }: { product: Product }) {
   }
 
   function add() {
-    addLine({ productId: product.id, modifiers: selected, quantity, instructions });
+    addLine({ productId: product.id, modifiers: selected, quantity, instructions: "" });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   }
 
   return (
-    <div className="space-y-4">
-      {product.modifierGroups.map((group) => (
-        <section key={group.id} className={cardClass}>
-          <header className="mb-3 flex items-start justify-between gap-2 border-b border-[#E9E0D4]/60 pb-3">
-            <div>
-              <h3 className="font-serif text-lg font-semibold text-[#3E2723]">
-                {group.name}
-                {group.required && <span className="text-error"> *</span>}
-              </h3>
-              <p className="mt-0.5 text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
-                {group.required ? t("product.chooseOne") : t("product.optional")}
-              </p>
-            </div>
-          </header>
-          <div className={cn("grid gap-2", group.options.length > 3 ? "sm:grid-cols-2" : "grid-cols-1")}>
-            {group.options.map((option) => {
-              const checked = selected.some((item) => item.groupId === group.id && item.optionId === option.id);
-              const multi = group.maximum > 1;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-pressed={checked}
-                  onClick={() => choose(group.id, option.id, multi)}
-                  className={cn(
-                    "flex min-h-[3.25rem] w-full items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left text-sm transition",
-                    checked
-                      ? "border-accent bg-accent/10 shadow-[0_4px_14px_-8px_rgba(223,163,43,0.65)]"
-                      : "border-transparent bg-[#F4F2EE]/85 hover:border-[#E9E0D4]",
-                  )}
-                >
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      className={cn(
-                        "flex h-5 w-5 shrink-0 items-center justify-center border-2 transition",
-                        multi ? "rounded-md" : "rounded-full",
-                        checked ? "border-accent bg-accent text-foreground" : "border-[#C9B9A8] bg-white",
-                      )}
-                      aria-hidden
-                    >
-                      {checked && <Check size={12} strokeWidth={3} />}
-                    </span>
-                    <span className="font-medium leading-snug text-foreground">{option.name}</span>
-                  </span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                    {option.priceCents ? `+${formatMoney(option.priceCents)}` : t("product.included")}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+  <>
+    <div className="mb-6 space-y-4 border-b border-[#E9E0D4]/70 pb-6">
+      <div className="space-y-3">
+        {product.isSeasonal && (
+          <p className="eyebrow text-primary">{t("product.seasonal")}</p>
+        )}
+        <h1 className="display-title text-[42px] leading-[1.05] md:text-[56px] lg:text-[60px]">{product.name}</h1>
+        <p className="text-xl font-semibold tabular-nums text-primary">{formatMoney(product.basePriceCents)}</p>
+        <p className="max-w-md text-sm leading-7 text-muted-foreground">{product.description}</p>
+        {!product.isAvailable && (
+          <p className="rounded-xl border border-error/30 bg-error/5 px-4 py-3 text-sm text-error">{t("product.soldOut")}</p>
+        )}
+      </div>
+      {inlineGroups.length > 0 && (
+        <div className="space-y-4 pt-1">
+          {inlineGroups.map((group) => (
+            <ModifierGroupFields
+              key={group.id}
+              group={group}
+              selected={selected}
+              choose={choose}
+              compact
+            />
+          ))}
+        </div>
+      )}
+    </div>
 
-      <section className={cardClass}>
-        <label htmlFor="instructions" className="block font-serif text-lg font-semibold text-[#3E2723]">
-          {t("product.instructions")}{" "}
-          <span className="font-sans text-xs font-normal text-muted-foreground">{t("product.instructionsOptional")}</span>
-        </label>
-        <textarea
-          id="instructions"
-          value={instructions}
-          onChange={(event) => setInstructions(event.target.value.slice(0, 240))}
-          rows={3}
-          placeholder={t("product.instructionsPlaceholder")}
-          className="mt-3 w-full resize-none rounded-xl border border-[#E9E0D4] bg-[#FAF9F6] p-3.5 text-sm leading-relaxed placeholder:text-muted-foreground/65 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-        />
-        <p className="mt-1.5 text-right text-[10px] tabular-nums text-muted-foreground">{instructions.length}/240</p>
-      </section>
+    <div className="space-y-4">
+      {extraGroups.map((group) => (
+        <ModifierGroupFields key={group.id} group={group} selected={selected} choose={choose} />
+      ))}
 
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-[#E9E0D4]/80 bg-background/95 px-4 py-4 backdrop-blur-md sm:-mx-0 sm:rounded-2xl sm:border sm:px-5 lg:static lg:rounded-2xl lg:bg-[#FAF9F6] lg:shadow-[0_12px_40px_-28px_rgba(62,39,35,0.25)]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -133,5 +174,6 @@ export function ProductCustomizer({ product }: { product: Product }) {
         </div>
       </div>
     </div>
+  </>
   );
 }

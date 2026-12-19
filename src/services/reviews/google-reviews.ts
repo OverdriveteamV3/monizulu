@@ -22,11 +22,12 @@ const reviewsCache = new Map<string, { at: number; data: GoogleReviewsPayload }>
 const TTL_MS = 1000 * 60 * 60;
 
 const DEFAULT_REVIEWS_URL =
-  process.env.GOOGLE_REVIEWS_URL?.trim() ?? "https://share.google/bz2LWZlBq6ExW2A3J";
+  process.env.GOOGLE_REVIEWS_URL?.trim() ??
+  demoBusiness.googleMaps?.reviewsUrl ??
+  demoBusiness.contact.mapsUrl;
 
 const DEFAULT_PLACE_QUERY =
-  process.env.GOOGLE_PLACE_QUERY?.trim() ??
-  `Alejandro Labrador Beauty, ${demoBusiness.contact.address}`;
+  process.env.GOOGLE_PLACE_QUERY?.trim() ?? `${demoBusiness.name}, ${demoBusiness.contact.address}`;
 
 async function resolvePlaceId(apiKey: string): Promise<string | null> {
   const explicit = process.env.GOOGLE_PLACE_ID?.trim();

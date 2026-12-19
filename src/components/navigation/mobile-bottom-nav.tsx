@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Home, Scissors, ShoppingBag, UserRound } from "lucide-react";
+import { CalendarDays, Home, ShoppingBag, Store, UserRound } from "lucide-react";
 import { useI18n } from "@/components/i18n/locale-provider";
 import type { BusinessConfig } from "@/types/business";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,12 @@ export function MobileBottomNav({ business }: { business: BusinessConfig }) {
 
   const items = [
     { href: "/", label: t("nav.home"), icon: Home, match: (p: string) => p === "/" },
-    { href: "/menu", label: t("nav.services"), icon: Scissors, match: (p: string) => p.startsWith("/menu") },
+    {
+      href: "/menu",
+      label: business.businessType === "boutique" ? t("nav.shop") : t("nav.services"),
+      icon: Store,
+      match: (p: string) => p.startsWith("/menu"),
+    },
     {
       href: "/order",
       label: t("nav.orderShort"),

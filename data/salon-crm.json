@@ -1,4 +1,23 @@
 {
-  "bookings": [],
-  "contacts": []
+  "bookings": [
+    {
+      "id": "web-5d02c0b3-6d48-4b85-a532-85a820d1c57b",
+      "source": "website",
+      "customerName": "Maria Lopez",
+      "customerEmail": "maria@gmail.com",
+      "customerPhone": "(718) 507-4565",
+      "serviceName": "Artistic Haircut",
+      "categoryId": "hair-style",
+      "stylist": "Alejandro Labrador",
+      "startsAt": "2026-12-19T15:30:00.000Z",
+      "durationMinutes": 75,
+      "quoteCents": 7500,
+      "depositCents": 0,
+      "status": "requested",
+      "notes": "content/ design assets were left uncommitted (as before). Say if you want those added too.",
+      "createdAt": "2026-12-18T22:12:14.680Z"
+    }
+  ],
+  "contacts": [],
+  "bookingStatusOverrides": {}
 }

@@ -4,36 +4,18 @@ import { demoBusiness } from "@/config/business";
 import { getGoogleReviews, type GoogleReview } from "@/services/reviews/google-reviews";
 import { getServerI18n } from "@/i18n/server";
 
-const GOOGLE_REVIEWS_URL =
-  process.env.GOOGLE_REVIEWS_URL?.trim() ?? "https://share.google/bz2LWZlBq6ExW2A3J";
-
-const fallbackReviews = [
-  {
-    authorName: "Daniela Rivera",
-    text: "Quedé fascinada con tu bello trabajo. Me diste un excelente servicio y tienes un equipo genial.",
-    rating: 5,
-  },
-  {
-    authorName: "Isabel Cristina",
-    text: "Desde mi primera cita me encantó su calidad humana y su gran capacidad de saber escuchar.",
-    rating: 5,
-  },
-  {
-    authorName: "Elizabeth Perez",
-    text: "El mejor salón, cada vez que voy me enamoro más del excelente trabajo que hace Alejandro.",
-    rating: 5,
-  },
-] as const;
-
 export async function HomeGoogleTestimonials() {
   const { t } = await getServerI18n();
   const live = await getGoogleReviews();
-  const reviewsUrl = live?.googleMapsUrl ?? demoBusiness.googleMaps?.reviewsUrl ?? GOOGLE_REVIEWS_URL;
+  const reviewsUrl =
+    live?.googleMapsUrl ?? demoBusiness.googleMaps?.reviewsUrl ?? demoBusiness.contact.mapsUrl;
   const displayRating = live?.rating ?? demoBusiness.googleMaps?.rating;
   const displayCount = live?.userRatingCount ?? demoBusiness.googleMaps?.reviewCount;
-  const reviews: GoogleReview[] = live?.reviews.length
-    ? live.reviews.slice(0, 3)
-    : fallbackReviews.map((r) => ({ ...r, relativeTime: undefined }));
+  const reviews: GoogleReview[] = live?.reviews?.length ? live.reviews.slice(0, 3) : [];
+
+  if (!reviews.length) {
+    return null;
+  }
 
   return (
     <section className="home-testimonials" aria-labelledby="home-testimonials-heading">

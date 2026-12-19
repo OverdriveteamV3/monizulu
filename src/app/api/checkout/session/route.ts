@@ -14,8 +14,15 @@ export async function POST(request: Request) {
   const parsed = checkoutSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Please check your checkout details.", issues: parsed.error.flatten() }, { status: 400 });
   const input = parsed.data;
-  if (input.fulfillment === "delivery" && !input.address) return NextResponse.json({ error: "A delivery address is required." }, { status: 400 });
-  if (input.fulfillment === "delivery" && !demoBusiness.delivery.postalCodes.includes(input.address!.postalCode)) return NextResponse.json({ error: "This address is outside our delivery area." }, { status: 400 });
+  const deliveryZones = demoBusiness.delivery.postalCodes;
+  if (
+    input.fulfillment === "delivery" &&
+    input.address &&
+    deliveryZones.length > 0 &&
+    !deliveryZones.includes(input.address.postalCode)
+  ) {
+    return NextResponse.json({ error: "This address is outside our delivery area." }, { status: 400 });
+  }
   if (!isSupabaseConfigured() || !isStripeConfigured()) return NextResponse.json({ demo: true, previewUrl: `/order-confirmation/demo-preview` }, { status: 202 });
   try {
     const deliveryFee = input.fulfillment === "delivery" ? (input.lines.length && demoBusiness.delivery.freeThresholdCents ? 0 : demoBusiness.delivery.feeCents) : 0;

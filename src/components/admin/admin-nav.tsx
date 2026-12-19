@@ -1,10 +1,10 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeft,
   BookOpen,
-  CalendarDays,
   LayoutDashboard,
   Mail,
   Menu,
@@ -19,11 +19,10 @@ import { useI18n } from "@/components/i18n/locale-provider";
 
 const links = [
   ["overview", "/admin", LayoutDashboard],
-  ["bookings", "/admin/bookings", CalendarDays],
+  ["bookings", "/admin/bookings", ShoppingBag],
   ["customers", "/admin/customers", Users],
   ["menu", "/admin/menu", BookOpen],
   ["contacts", "/admin/contacts", Mail],
-  ["orders", "/admin/orders", ShoppingBag],
   ["settings", "/admin/settings", Settings],
 ] as const;
 
@@ -46,10 +45,17 @@ export function AdminNav() {
         className={`admin-sidebar ${open ? "block" : "hidden"} flex min-h-screen flex-col lg:flex`}
       >
         <div className="p-6">
-          <p className="font-serif text-2xl text-white">{t("admin.brandTitle")}</p>
-          <p className="admin-sidebar__brand-sub mt-1 text-[10px] uppercase tracking-widest">
-            {t("admin.brandSubtitle")}
-          </p>
+          <Link href="/admin" className="admin-sidebar__brand" onClick={() => setOpen(false)}>
+            <Image
+              src="/images/boutique/admin-sidebar-logo.png"
+              alt="Moni Zuluaga Colombian Boutique"
+              width={1024}
+              height={512}
+              priority
+              unoptimized
+              className="admin-sidebar__logo"
+            />
+          </Link>
           <LanguageToggle variant="admin" className="admin-sidebar__lang mt-4" />
         </div>
         <nav className="mt-3 flex-1 px-3">

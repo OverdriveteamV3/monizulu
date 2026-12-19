@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import { MobileBottomNav } from "@/components/navigation/mobile-bottom-nav";
 import "./globals.css";
 import { demoBusiness } from "@/config/business";
@@ -12,7 +12,7 @@ import { localizeBusiness } from "@/i18n/localize-business";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { SkipToContent } from "@/components/i18n/skip-to-content";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
@@ -41,11 +41,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang={locale}
       data-scroll-behavior="smooth"
       style={themeCssVariables(demoBusiness.colors)}
-      className={`${inter.variable} ${cormorant.variable} antialiased`}
+      className={`${dmSans.variable} ${cormorant.variable} antialiased`}
     >
       <body className="min-h-dvh">
         <LocaleProvider initialLocale={locale}>
-          <div className="flex min-h-dvh flex-col">
+          <div className="flex min-h-dvh flex-col overflow-x-visible overflow-y-visible">
             <SkipToContent />
             <SiteHeader business={business} />
             <main id="main-content" className="flex-1 pb-24 lg:pb-0">
@@ -60,7 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             dangerouslySetInnerHTML={{
               __html: JSON.stringify({
                 "@context": "https://schema.org",
-                "@type": "BeautySalon",
+                "@type": "ClothingStore",
                 name: business.name,
                 description: business.description,
                 telephone: business.contact.phone,

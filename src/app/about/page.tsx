@@ -12,7 +12,7 @@ import { localizeBusiness } from "@/i18n/localize-business";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Alejandro Labrador Beauty — hair, nails, and makeup in Jackson Heights. Hygiene, listening, and professional care under one roof.",
+    "Moni Zuluaga Colombian Boutique — authentic Colombian shapewear, fashion, and beauty in Jackson Heights, NY.",
 };
 
 export default async function AboutPage() {
@@ -35,7 +35,7 @@ export default async function AboutPage() {
         <div className="relative aspect-[16/10] min-h-[320px] overflow-hidden rounded-2xl md:min-h-[400px] lg:min-h-[460px]">
           <Image
             src="/images/home/about-salon-purple.jpg"
-            alt="Alejandro Labrador Beauty salon interior"
+            alt="Moni Zuluaga Colombian Boutique"
             fill
             priority
             quality={90}

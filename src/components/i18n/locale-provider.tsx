@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 import { getMessages, type Messages } from "@/i18n/get-messages";
@@ -27,6 +27,10 @@ export function LocaleProvider({
   const [locale, setLocaleState] = useState<Locale>(initialLocale ?? DEFAULT_LOCALE);
   const [switching, setSwitching] = useState(false);
 
+  useEffect(() => {
+    if (initialLocale) setLocaleState(initialLocale);
+  }, [initialLocale]);
+
   const messages = useMemo(() => getMessages(locale), [locale]);
   const t = useMemo(() => createTranslator(messages), [messages]);
 
@@ -35,11 +39,12 @@ export function LocaleProvider({
       if (next === locale) return;
       setSwitching(true);
       try {
-        await fetch("/api/locale", {
+        const res = await fetch("/api/locale", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ locale: next }),
         });
+        if (!res.ok) return;
         setLocaleState(next);
         router.refresh();
       } finally {

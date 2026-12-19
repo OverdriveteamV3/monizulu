@@ -1,124 +1,143 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronDown, Search, ShoppingBag, UserRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { useCart } from "@/stores/cart-store";
+import { boutiqueShopNav } from "@/config/boutique-home-categories";
 import type { BusinessConfig } from "@/types/business";
 import { cn } from "@/lib/utils";
-
+import { BoutiqueHeaderFlorals } from "@/components/storefront/boutique-header-florals";
 export function SiteHeader({ business }: { business: BusinessConfig }) {
   const pathname = usePathname();
   const { t } = useI18n();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
+  const shopRef = useRef<HTMLDivElement>(null);
   const lines = useCart((state) => state.lines);
   const setCartOpen = useCart((state) => state.setOpen);
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const isAdmin = pathname.startsWith("/admin");
+  const isBoutique = business.businessType === "boutique";
 
-  const links = [
-    { href: "/", label: t("nav.home") },
-    { href: "/menu", label: t("nav.services"), enabled: business.features.menuEnabled },
-    { href: "/gallery", label: t("nav.lookbook"), enabled: business.features.galleryEnabled },
+  const secondaryLinks = [
+    { href: "/menu?sort=new", label: t("nav.newArrivals") },
     { href: "/about", label: t("nav.about") },
     { href: "/contact", label: t("nav.contact") },
-  ].filter((link) => link.enabled !== false);
-
-  const isNavActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-
-  const isAdmin = pathname.startsWith("/admin");
-  const onHome = pathname === "/" && !isAdmin;
-  const [scrolled, setScrolled] = useState(false);
+  ];
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
+    if (!shopOpen) return;
+    const onPointer = (event: MouseEvent) => {
+      if (shopRef.current && !shopRef.current.contains(event.target as Node)) setShopOpen(false);
+    };
+    document.addEventListener("mousedown", onPointer);
+    return () => document.removeEventListener("mousedown", onPointer);
+  }, [shopOpen]);
 
   if (isAdmin) return null;
 
-  const atTop = onHome && !scrolled && !menuOpen;
+  if (!isBoutique) return null;
 
   return (
     <>
       {business.announcement.enabled && (
-        <div className="bg-[var(--primary)] px-5 py-2 text-center text-[10px] font-semibold tracking-widest text-white uppercase">
-          {business.announcement.text}
-        </div>
+        <div className="boutique-announcement">{business.announcement.text}</div>
       )}
-      <header
-        className={cn("site-header", atTop && "site-header--at-top")}
-      >
-        <div className="container-site flex h-[76px] items-center gap-4">
-          <button
-            type="button"
-            className="flex h-11 w-11 items-center justify-center text-white lg:hidden"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-expanded={menuOpen}
-            aria-label={t("nav.toggleNav")}
-          >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+      <header className="boutique-header">
+        <BoutiqueHeaderFlorals />
+        <div className="container-site boutique-header__top">
+          <Link href="/" className="boutique-header__logo" aria-label={t("footer.homeAria", { name: business.name })}>
+            <Image
+              src={business.logos.primary ?? "/branding/moni-zuluaga-logo.png"}
+              alt={business.name}
+              width={1024}
+              height={341}
+              sizes="(max-width: 639px) 58vw, 280px"
+              quality={100}
+              unoptimized
+              className="boutique-header__logo-img"
+              priority
+            />
+          </Link>
 
-          <nav className="mx-auto hidden items-center gap-7 lg:flex" aria-label={t("nav.mainNav")}>
-            {links.map((link) => (
-              <Link
-                key={`${link.href}-${link.label}`}
-                href={link.href}
-                className={cn("site-header-nav__link", isNavActive(link.href) && "site-header-nav__link--active")}
-              >
-                <span className="site-header-nav__label">{link.label}</span>
-              </Link>
-            ))}
-          </nav>
-
-          <div className="ml-auto flex items-center gap-1">
-            <LanguageToggle className="mr-1.5 hidden sm:inline-flex" />
-            <Link
-              href="/menu"
-              aria-label={t("nav.searchMenu")}
-              className="hidden h-11 w-10 items-center justify-center text-white/75 hover:text-white sm:flex"
-            >
-              <Search size={19} strokeWidth={1.75} />
+          <div className="boutique-header__actions">
+            <LanguageToggle className="boutique-header__lang hidden sm:inline-flex" />
+            <Link href="/menu" className="boutique-header__icon-btn" aria-label={t("common.search")}>
+              <Search size={20} strokeWidth={1.5} />
+            </Link>
+            <Link href="/account" className="boutique-header__icon-btn hidden sm:flex" aria-label={t("nav.account")}>
+              <UserRound size={20} strokeWidth={1.5} />
             </Link>
             {business.features.cartEnabled && (
               <button
                 type="button"
                 onClick={() => setCartOpen(true)}
-                className="relative flex h-11 w-10 items-center justify-center text-white/75 hover:text-white"
+                className="boutique-header__icon-btn boutique-header__bag"
                 aria-label={t("nav.openBag", { count })}
               >
-                <ShoppingBag size={20} strokeWidth={1.75} />
-                <span className="absolute right-0 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[10px] font-bold text-white">
-                  {count}
-                </span>
+                <ShoppingBag size={20} strokeWidth={1.5} />
+                {count > 0 && <span className="boutique-header__badge">{count}</span>}
               </button>
             )}
           </div>
         </div>
 
-        {menuOpen && (
-          <nav className="border-t border-white/10 px-5 pb-6 pt-3 lg:hidden" aria-label={t("nav.mobileNav")}>
-            <div className="mb-3 flex justify-end sm:hidden">
-              <LanguageToggle />
+        <nav className="boutique-header__nav" aria-label={t("nav.mainNav")}>
+          <div className="container-site boutique-header__nav-inner">
+            <Link
+              href="/"
+              className={cn(
+                "boutique-header__nav-link",
+                pathname === "/" ? "boutique-header__nav-link--active" : undefined,
+              )}
+            >
+              {t("nav.home")}
+            </Link>
+            <div className="boutique-header__shop" ref={shopRef}>
+              <button
+                type="button"
+                className="boutique-header__nav-link boutique-header__nav-link--shop"
+                aria-expanded={shopOpen}
+                onClick={() => setShopOpen((open) => !open)}
+              >
+                {t("nav.shop")}
+                <ChevronDown size={14} className={cn("transition", shopOpen && "rotate-180")} aria-hidden />
+              </button>
+              {shopOpen && (
+                <div className="boutique-header__dropdown">
+                  {boutiqueShopNav.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="boutique-header__dropdown-link"
+                      onClick={() => setShopOpen(false)}
+                    >
+                      {t(`boutique.shopNav.${link.labelKey}`)}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
-            {links.map((link) => (
+            {secondaryLinks.map((link) => (
               <Link
-                onClick={() => setMenuOpen(false)}
                 key={link.href}
                 href={link.href}
-                className="block border-b border-white/10 py-4 text-sm font-semibold tracking-widest text-white uppercase"
+                className={cn(
+                  "boutique-header__nav-link",
+                  pathname === link.href || pathname.startsWith(`${link.href}/`)
+                    ? "boutique-header__nav-link--active"
+                    : undefined,
+                )}
               >
                 {link.label}
               </Link>
             ))}
-          </nav>
-        )}
+          </div>
+        </nav>
       </header>
     </>
   );

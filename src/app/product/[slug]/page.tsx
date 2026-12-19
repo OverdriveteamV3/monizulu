@@ -6,7 +6,6 @@ import { ChevronRight } from "lucide-react";
 import { catalogService } from "@/services/catalog/catalog-service";
 import { getServerI18n } from "@/i18n/server";
 import { localizeCategories, localizeProduct, localizeProducts } from "@/i18n/localize-catalog";
-import { formatMoney } from "@/lib/utils";
 import { ProductCustomizer } from "@/components/products/product-customizer";
 import { ProductCard } from "@/components/products/product-card";
 import { requireFeature } from "@/lib/permissions/features"; import { demoBusiness } from "@/config/business";
@@ -45,17 +44,6 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <Image src={product.imageUrl} alt={product.name} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
         </div>
         <div className="lg:pt-2">
-          <div className="mb-6 space-y-3 border-b border-[#E9E0D4]/70 pb-6">
-            <p className="eyebrow text-primary">
-              {product.isSeasonal ? t("product.seasonal") : t("product.freshDaily")}
-            </p>
-            <h1 className="display-title text-[42px] leading-[1.05] md:text-[56px] lg:text-[60px]">{product.name}</h1>
-            <p className="text-xl font-semibold tabular-nums text-primary">{formatMoney(product.basePriceCents)}</p>
-            <p className="max-w-md text-sm leading-7 text-muted-foreground">{product.description}</p>
-            {!product.isAvailable && (
-              <p className="rounded-xl border border-error/30 bg-error/5 px-4 py-3 text-sm text-error">{t("product.soldOut")}</p>
-            )}
-          </div>
           <ProductCustomizer product={product} />
         </div>
       </div>

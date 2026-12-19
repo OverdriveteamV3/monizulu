@@ -15,6 +15,22 @@ export function MenuPageHero({
   description?: string;
   business: BusinessConfig;
 }) {
+  if (business.businessType === "boutique") {
+    return (
+      <section className="border-b border-border bg-background py-10 md:py-12">
+        <div className="container-site max-w-3xl">
+          {eyebrow ? (
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-primary uppercase">{eyebrow}</p>
+          ) : null}
+          <h1 className="mt-2 font-serif text-4xl font-medium text-[var(--heading)] md:text-5xl">{title}</h1>
+          {description ? (
+            <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{description}</p>
+          ) : null}
+        </div>
+      </section>
+    );
+  }
+
   const logoSrc = business.logos.primary ?? "/branding/cafe-de-colombia-logo.png";
 
   return (

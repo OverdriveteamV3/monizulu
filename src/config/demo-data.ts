@@ -1,20 +1,14 @@
-import type { Category, Product } from "@/types/catalog";
+import type { Category, ModifierGroup, Product } from "@/types/catalog";
 import { demoBusiness } from "@/config/business";
-import {
-  homeServiceMenuCategories,
-  serviceMenuCategorySlug,
-} from "@/config/home-service-menu";
-import { formatMoney, slugify } from "@/lib/utils";
+import { slugify } from "@/lib/utils";
 
 const categoryDefinitions = [
-  ["hair-styling", "Hair Styling", "Cuts, styling, blowouts and occasion looks.", "/images/hero/model-02.png"],
-  ["haircuts", "Haircuts", "Style cuts, trims and artistic shapes.", "/images/hero/model-01.png"],
-  ["balayage-highlights", "Balayage & Highlights", "Partial, full and specialty lightening.", "/images/hero/model-04.png"],
-  ["hair-coloring", "Hair Coloring", "Roots, toners and color processes.", "/images/hero/model-03.png"],
-  ["hair-treatments", "Hair Treatments", "Olaplex, gloss and restorative care.", "/images/hero/model-05.png"],
-  ["nail-services", "Nail Services", "Manicure, pedicure and gel care.", "/images/hero/model-03.png"],
-  ["beauty-treatments", "Beauty Treatments", "Lashes, brows, makeup and special events.", "/images/hero/model-02.png"],
-  ["consultations", "Consultations", "Personalized plan before color or major changes.", "/images/hero/model-01.png"],
+  ["shapewear", "Shapewear", "Colombian sculpting shapewear and bodysuits.", "/images/boutique/cat-shapewear-hd.jpg"],
+  ["apparel", "Apparel", "Tops, sets, and everyday Colombian fashion.", "/images/boutique/cat-apparel-hd.jpg"],
+  ["denim", "Denim", "Push-up and sculpting denim.", "/images/boutique/cat-apparel-hd.jpg"],
+  ["dresses", "Dresses", "Dresses for every occasion.", "/images/boutique/cat-apparel-hd.jpg"],
+  ["beauty", "Beauty", "Skincare, body care, and Colombian beauty essentials.", "/images/boutique/cat-beauty-hd.jpg"],
+  ["accessories", "Accessories", "Bags, jewelry, and finishing touches.", "/images/boutique/cat-accessories-hd.jpg"],
 ] as const;
 
 export const categories: Category[] = categoryDefinitions.map(([slug, name, description, image], index) => ({
@@ -27,92 +21,183 @@ export const categories: Category[] = categoryDefinitions.map(([slug, name, desc
   sortOrder: index,
 }));
 
-const featuredServiceNames = new Set([
-  "Styling Haircut / Trim",
-  "Wash + Cut + Blow Dry",
-  "Partial Highlights",
-  "Balayage",
-  "Roots",
-  "Olaplex Treatment",
-  "Manicure",
-  "Updos",
-]);
+type ProductSeed = {
+  name: string;
+  categorySlug: (typeof categoryDefinitions)[number][0];
+  priceCents: number;
+  image: string;
+  featured?: boolean;
+  shortDescription: string;
+};
 
-function serviceDescription(name: string, priceCents: number) {
-  return `From ${formatMoney(priceCents)}. Final price is confirmed at your consultation.`;
+const productSeeds: ProductSeed[] = [
+  {
+    name: "Sculpting Bodysuit",
+    categorySlug: "shapewear",
+    priceCents: 5499,
+    image: "/images/boutique/product-sculpting-bodysuit.jpg",
+    featured: true,
+    shortDescription: "Waist-sculpting seamless bodysuit.",
+  },
+  {
+    name: "Push-Up Denim Jeans",
+    categorySlug: "denim",
+    priceCents: 6999,
+    image: "/images/boutique/product-push-up-denim.jpg",
+    featured: true,
+    shortDescription: "Colombian push-up denim with stretch comfort.",
+  },
+  {
+    name: "Corset Style Top",
+    categorySlug: "apparel",
+    priceCents: 4499,
+    image: "/images/boutique/product-corset-top.jpg",
+    featured: true,
+    shortDescription: "Structured corset-inspired top.",
+  },
+  {
+    name: "Floral Maxi Dress",
+    categorySlug: "dresses",
+    priceCents: 7999,
+    image: "/images/boutique/product-floral-maxi-dress.jpg",
+    featured: true,
+    shortDescription: "Flowing maxi with soft floral print.",
+  },
+  {
+    name: "Body Contour Cream",
+    categorySlug: "beauty",
+    priceCents: 2999,
+    image: "/images/boutique/cat-beauty-hd.jpg",
+    shortDescription: "Firming body cream from Colombian formulas.",
+  },
+  {
+    name: "Quilted Chain Bag",
+    categorySlug: "accessories",
+    priceCents: 5999,
+    image: "/images/boutique/cat-accessories-hd.jpg",
+    shortDescription: "Quilted shoulder bag with gold chain.",
+  },
+];
+
+export type DemoEvent = {
+  id: string;
+  name: string;
+  description: string;
+  date: string;
+  time: string;
+  location: string;
+  image: string;
+};
+
+export const events: DemoEvent[] = [];
+
+const apparelSizeGroup: ModifierGroup = {
+  id: "size",
+  name: "Size",
+  required: true,
+  minimum: 1,
+  maximum: 1,
+  options: [
+    { id: "xs", name: "XS", priceCents: 0 },
+    { id: "s", name: "S", priceCents: 0 },
+    { id: "m", name: "M", priceCents: 0 },
+    { id: "l", name: "L", priceCents: 0 },
+    { id: "xl", name: "XL", priceCents: 0 },
+  ],
+};
+
+const apparelColorGroup: ModifierGroup = {
+  id: "color",
+  name: "Color",
+  required: true,
+  minimum: 1,
+  maximum: 1,
+  options: [
+    { id: "black", name: "Black", priceCents: 0 },
+    { id: "nude", name: "Nude", priceCents: 0 },
+    { id: "beige", name: "Beige", priceCents: 0 },
+    { id: "white", name: "White", priceCents: 0 },
+  ],
+};
+
+function modifierGroupsForCategory(categorySlug: ProductSeed["categorySlug"]): ModifierGroup[] {
+  if (categorySlug === "beauty") {
+    return [
+      {
+        id: "size",
+        name: "Size",
+        required: true,
+        minimum: 1,
+        maximum: 1,
+        options: [
+          { id: "100ml", name: "100 ml", priceCents: 0 },
+          { id: "200ml", name: "200 ml", priceCents: 500 },
+        ],
+      },
+      {
+        id: "color",
+        name: "Color",
+        required: true,
+        minimum: 1,
+        maximum: 1,
+        options: [
+          { id: "original", name: "Original", priceCents: 0 },
+          { id: "rose", name: "Rose", priceCents: 0 },
+        ],
+      },
+    ];
+  }
+  if (categorySlug === "accessories") {
+    return [
+      {
+        id: "size",
+        name: "Size",
+        required: true,
+        minimum: 1,
+        maximum: 1,
+        options: [{ id: "one-size", name: "One Size", priceCents: 0 }],
+      },
+      {
+        id: "color",
+        name: "Color",
+        required: true,
+        minimum: 1,
+        maximum: 1,
+        options: [
+          { id: "black", name: "Black", priceCents: 0 },
+          { id: "beige", name: "Beige", priceCents: 0 },
+          { id: "taupe", name: "Taupe", priceCents: 0 },
+        ],
+      },
+    ];
+  }
+  return [apparelSizeGroup, apparelColorGroup];
 }
 
-const menuProducts: Product[] = homeServiceMenuCategories.flatMap((menuCategory) => {
-  const categorySlug = serviceMenuCategorySlug[menuCategory.id];
-  const category = categories.find((item) => item.slug === categorySlug);
-  if (!category) return [];
-
-  return menuCategory.items.map((item, itemIndex) => {
-    const description = serviceDescription(item.name, item.priceCents);
-    const sortBase = categories.findIndex((c) => c.slug === categorySlug) * 100 + itemIndex;
-    return {
-      id: `00000000-0000-4000-8000-3${String(sortBase).padStart(11, "0")}`,
-      businessId: demoBusiness.id,
-      categoryId: category.id,
-      categorySlug,
-      name: item.name,
-      slug: slugify(item.name),
-      description,
-      shortDescription: description,
-      basePriceCents: item.priceCents,
-      imageUrl: category.image,
-      gallery: [],
-      ingredients: [],
-      allergens: [],
-      dietaryTags: [],
-      isFeatured: featuredServiceNames.has(item.name),
-      isSeasonal: false,
-      isAvailable: true,
-      trackInventory: false,
-      inventoryQuantity: null,
-      sortOrder: sortBase,
-      modifierGroups: [],
-      demo: true,
-    };
-  });
-});
-
-const consultationCategory = categories.find((item) => item.slug === "consultations")!;
-
-export const products: Product[] = [
-  ...menuProducts,
-  {
-    id: "00000000-0000-4000-8000-299999999001",
+export const products: Product[] = productSeeds.map((seed, index) => {
+  const category = categories.find((c) => c.slug === seed.categorySlug)!;
+  return {
+    id: `00000000-0000-4000-8000-3${String(index).padStart(11, "0")}`,
     businessId: demoBusiness.id,
-    categoryId: consultationCategory.id,
-    categorySlug: "consultations",
-    name: "Color Consultation",
-    slug: "color-consultation",
-    description: "Complimentary planning visit before major color or chemical services.",
-    shortDescription: "Complimentary before major color work.",
-    basePriceCents: 0,
-    imageUrl: consultationCategory.image,
+    categoryId: category.id,
+    categorySlug: category.slug,
+    name: seed.name,
+    slug: slugify(seed.name),
+    description: `${seed.shortDescription} Demo listing—update inventory and pricing in admin.`,
+    shortDescription: seed.shortDescription,
+    basePriceCents: seed.priceCents,
+    imageUrl: seed.image,
     gallery: [],
     ingredients: [],
     allergens: [],
     dietaryTags: [],
-    isFeatured: true,
+    isFeatured: Boolean(seed.featured),
     isSeasonal: false,
     isAvailable: true,
-    trackInventory: false,
-    inventoryQuantity: null,
-    sortOrder: 999,
-    modifierGroups: [],
+    trackInventory: true,
+    inventoryQuantity: 24,
+    sortOrder: index,
+    modifierGroups: modifierGroupsForCategory(seed.categorySlug),
     demo: true,
-  },
-];
-
-export const events: Array<{
-  id: string;
-  name: string;
-  date: string;
-  time: string;
-  location: string;
-  description: string;
-  image: string;
-}> = [];
+  };
+});
