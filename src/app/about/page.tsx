@@ -34,7 +34,7 @@ export default async function AboutPage() {
       <div className="container-site">
         <div className="relative aspect-[16/10] min-h-[320px] overflow-hidden rounded-2xl md:min-h-[400px] lg:min-h-[460px]">
           <Image
-            src="/images/home/about-salon-purple.jpg"
+            src="/images/home/about-boutique-studio.jpg"
             alt="Moni Zuluaga Colombian Boutique"
             fill
             priority
